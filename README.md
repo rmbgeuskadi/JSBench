@@ -74,17 +74,15 @@ Todas las respuestas de error tienen el mismo formato:
 }
 ```
 
-| HTTP | `code`                  | Cuándo                                     |
-| ---- | ----------------------- | ------------------------------------------ |
-| 400  | `INVALID_ALGORITHM`     | Falta `algorithm` o no es un texto         |
-| 400  | `INVALID_SIZE`          | `size` no es un entero entre 1 y 1 000 000 |
-| 400  | `INVALID_JSON`          | El cuerpo no es un JSON válido             |
-| 404  | `ALGORITHM_NOT_FOUND`   | El algoritmo no está implementado          |
-| 404  | `NOT_FOUND`             | La ruta no existe                          |
-| 413  | `PAYLOAD_TOO_LARGE`     | El cuerpo supera los 10 KB                 |
-| 500  | `INTERNAL_SERVER_ERROR` | Error inesperado                           |
-
-> Pendiente: para los algoritmos de la lista que aún no estén implementados se devolverá `501`, en lugar de `404`, para alinearse con el contrato común.
+| HTTP | `code`                      | Cuándo                                                              |
+| ---- | --------------------------- | ------------------------------------------------------------------- |
+| 400  | `INVALID_ALGORITHM`         | Falta `algorithm`, no es un texto o no es un algoritmo del contrato |
+| 400  | `INVALID_SIZE`              | `size` no es un entero entre 1 y el máximo del algoritmo            |
+| 400  | `INVALID_JSON`              | El cuerpo no es un JSON válido                                      |
+| 404  | `NOT_FOUND`                 | La ruta no existe                                                   |
+| 413  | `PAYLOAD_TOO_LARGE`         | El cuerpo supera los 10 KB                                          |
+| 501  | `ALGORITHM_NOT_IMPLEMENTED` | El algoritmo está en el contrato, pero aún no se ha implementado    |
+| 500  | `INTERNAL_SERVER_ERROR`     | Error inesperado                                                    |
 
 ### `GET /api/v1/algorithms`
 
@@ -111,7 +109,7 @@ Indica si el servicio está operativo.
 - Sin ejecución de calentamiento.
 - `size` admitido para MergeSort: de 1 a 1 000 000.
 
-Este protocolo debe confirmarse con los demás equipos antes de considerarse definitivo.
+- Cada algoritmo define su propia entrada y su `size` máximo. MergeSort admite de 1 a 1 000 000.
 
 ## Requisitos
 
@@ -153,7 +151,7 @@ JSBench/
 │   ├── app.js
 │   └── server.js
 ├── test/
-│   ├── algorithms/
+│   ├── algorithms/       # implementaciones y registro de algoritmos
 │   ├── services/
 │   └── api.test.js
 ├── .dockerignore

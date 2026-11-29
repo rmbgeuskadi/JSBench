@@ -140,7 +140,20 @@ npm test               # ejecuta los tests
 
 ## 6. Cómo añadir un algoritmo
 
-> Pendiente: se completará cuando el servicio permita registrar, para cada algoritmo, su generador de entrada y su tamaño máximo (dónde va el código, cómo se registra, qué tests incluir y su documentación).
+Los algoritmos se registran en `src/algorithms/registry.js`. **No hace falta modificar el servicio** (`src/services/benchmark-service.js`).
+
+1. **Implementa el algoritmo** en `src/algorithms/<nombre>.js` (por ejemplo, `quick-sort.js`), siguiendo el estilo de `merge-sort.js`: una función exportada, documentada con JSDoc, que reciba la entrada y ejecute el algoritmo.
+2. **Elige el generador de entrada.** Para los algoritmos de ordenación usa `generateRandomIntegers`, que ya está en el registro. Si tu algoritmo necesita otra entrada (por ejemplo, Fibonacci o la multiplicación de matrices), añade su generador en `registry.js`.
+3. **Regístralo** añadiendo una entrada al `Map` `ALGORITHMS` de `registry.js`, con el nombre exacto del contrato:
+
+   ```javascript
+   ['quicksort', { run: quickSort, generateInput: generateRandomIntegers, maxSize: 1_000_000 }],
+   ```
+
+   Usa el `maxSize` indicado en el issue.
+
+4. **Añade tests unitarios** en `test/algorithms/<nombre>.test.js`, siguiendo `merge-sort.test.js`: casos límite (vacío, un elemento, ordenado, inverso, duplicados) y comparación con un resultado conocido.
+5. **Comprueba** que `npm test` y `npm run format:check` pasan, y que el algoritmo aparece en `GET /api/v1/algorithms`. Puedes probarlo con [`api.http`](api.http).
 
 ## 7. Revisión y fusión
 
