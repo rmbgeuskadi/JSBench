@@ -69,7 +69,7 @@ VS Code te sugerirá instalar las extensiones recomendadas (EditorConfig, Pretti
 
 ## 2. Elegir qué hacer
 
-1. Busca un issue abierto, o abre uno nuevo usando las plantillas.
+1. Busca un issue abierto.
 2. Comenta en el issue que quieres trabajar en él.
 3. **Espera a que un miembro del Equipo 5 te lo asigne** antes de empezar, para que no se duplique trabajo.
 
@@ -133,13 +133,14 @@ Puedes usar herramientas de IA como apoyo, pero todo lo generado debe ser **revi
 Comprueba en local lo mismo que comprobará el CI:
 
 ```bash
-npm run format:check   # formato
-npm test               # tests
+npm run format         # corrige el formato automáticamente
+npm run format:check   # comprueba el formato
+npm test               # ejecuta los tests
 ```
 
 ## 6. Cómo añadir un algoritmo
 
-> Pendiente: se completará cuando esté implementada la estructura de la API con MergeSort (dónde va el código, cómo se registra en el endpoint, qué tests incluir y su documentación).
+> Pendiente: se completará cuando el servicio permita registrar, para cada algoritmo, su generador de entrada y su tamaño máximo (dónde va el código, cómo se registra, qué tests incluir y su documentación).
 
 ## 7. Revisión y fusión
 
@@ -150,37 +151,4 @@ npm test               # tests
 
 ## 8. Estructura del proyecto
 
-```text
-JSBench/
-├── .github/
-│   ├── workflows/
-│   │   └── ci.yml    # pipeline de integración continua
-│   └── ...           # plantillas de issues/PR y CODEOWNERS
-├── .githooks/        # hooks de Git versionados
-│   └── pre-commit
-├── .vscode/          # configuración compartida del editor
-│   ├── settings.json
-│   └── extensions.json
-├── src/
-│   ├── algorithms/
-│   ├── controllers/
-│   ├── errors/
-│   ├── routes/
-│   ├── services/
-│   ├── app.js
-│   └── server.js
-├── test/
-│   ├── algorithms/
-│   ├── services/
-│   └── api.test.js
-├── api.http          # peticiones de ejemplo para REST Client
-├── .editorconfig
-├── .gitattributes
-├── .gitignore
-├── .prettierrc
-├── .prettierignore
-├── CONTRIBUTING.md
-├── package.json
-├── package-lock.json
-└── README.md
-```
+Consulta la sección [Estructura](README.md#estructura) del README.

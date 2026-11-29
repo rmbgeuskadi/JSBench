@@ -13,49 +13,113 @@ Forma parte de la aplicación común: un frontend que compara el rendimiento de 
 - [x] Repositorio y configuración base
 - [x] API REST inicial con MergeSort
 - [x] Tests unitarios e integración iniciales
-- [x] Pipeline de CI
 - [x] Docker
-- [x] Pipeline CI/CD
+- [x] Pipeline de CI
+- [x] Pipeline de CD (publicación en GHCR)
+
+## Contrato de la API (v1)
+
+Basado en el ejemplo de la guía del proyecto (apartado 3.4). Se ajustará si los equipos acuerdan cambios.
+
+### `POST /api/v1/benchmark`
+
+**Petición**
+
+| Campo       | Tipo    | Descripción                                                                                 |
+| ----------- | ------- | ------------------------------------------------------------------------------------------- |
+| `algorithm` | string  | `mergesort` \| `quicksort` \| `insertionsort` \| `selectionsort` \| `fibonacci` \| `matmul` |
+| `size`      | integer | Tamaño de la entrada                                                                        |
+
+Actualmente solo está implementado `mergesort`. Consulta `GET /api/v1/algorithms` para ver los disponibles.
+
+```json
+{ "algorithm": "mergesort", "size": 10000 }
+```
+
+**Respuesta 200 OK**
+
+| Campo       | Tipo    | Descripción                                  |
+| ----------- | ------- | -------------------------------------------- |
+| `language`  | string  | Siempre `"javascript"`                       |
+| `algorithm` | string  | Algoritmo ejecutado                          |
+| `size`      | integer | Tamaño de la entrada                         |
+| `timeMs`    | number  | Mediana de las 5 mediciones, en milisegundos |
+| `runs`      | integer | Número de mediciones (siempre 5)             |
+
+```json
+{
+  "language": "javascript",
+  "algorithm": "mergesort",
+  "size": 10000,
+  "timeMs": 12.34,
+  "runs": 5
+}
+```
+
+### Errores
+
+Todas las respuestas de error tienen el mismo formato:
+
+| Campo           | Tipo   | Descripción                                   |
+| --------------- | ------ | --------------------------------------------- |
+| `error.code`    | string | Código estable que identifica el error        |
+| `error.message` | string | Descripción del error para mostrar al cliente |
+
+```json
+{
+  "error": {
+    "code": "INVALID_SIZE",
+    "message": "size must be an integer between 1 and 1000000"
+  }
+}
+```
+
+| HTTP | `code`                  | Cuándo                                     |
+| ---- | ----------------------- | ------------------------------------------ |
+| 400  | `INVALID_ALGORITHM`     | Falta `algorithm` o no es un texto         |
+| 400  | `INVALID_SIZE`          | `size` no es un entero entre 1 y 1 000 000 |
+| 400  | `INVALID_JSON`          | El cuerpo no es un JSON válido             |
+| 404  | `ALGORITHM_NOT_FOUND`   | El algoritmo no está implementado          |
+| 404  | `NOT_FOUND`             | La ruta no existe                          |
+| 413  | `PAYLOAD_TOO_LARGE`     | El cuerpo supera los 10 KB                 |
+| 500  | `INTERNAL_SERVER_ERROR` | Error inesperado                           |
+
+> Pendiente: para los algoritmos de la lista que aún no estén implementados se devolverá `501`, en lugar de `404`, para alinearse con el contrato común.
+
+### `GET /api/v1/algorithms`
+
+Devuelve los algoritmos implementados en este microservicio.
+
+```json
+{ "algorithms": ["mergesort"] }
+```
+
+### `GET /health`
+
+Indica si el servicio está operativo.
+
+```json
+{ "status": "UP" }
+```
+
+### Protocolo de medición
+
+- Se realizan **5 mediciones** y se devuelve la **mediana**.
+- En cada medición se genera un array nuevo de **enteros aleatorios con signo de 32 bits**.
+- El cronómetro incluye **la generación de la entrada y la ejecución** del algoritmo.
+- Reloj de alta resolución: `process.hrtime.bigint()`.
+- Sin ejecución de calentamiento.
+- `size` admitido para MergeSort: de 1 a 1 000 000.
+
+Este protocolo debe confirmarse con los demás equipos antes de considerarse definitivo.
 
 ## Requisitos
 
 | Herramienta | Versión                       |
 | ----------- | ----------------------------- |
-| Git         | 2.40 o superior               |
 | Node.js     | 24 LTS o superior             |
 | npm         | Incluido con Node.js          |
-| VS Code     | Recomendado                   |
 | Docker      | Opcional, para usar la imagen |
-
-## Puesta en marcha (primera vez)
-
-### 1. Configura tu identidad de Git
-
-Tus commits deben llevar **tu nombre** y el correo de tu cuenta de GitHub:
-
-```bash
-git config --global user.name "Nombre Apellido"
-git config --global user.email "tu@email.com"
-git config --global pull.ff only
-git config --global core.autocrlf false
-```
-
-### 2. Clona el repositorio e instala las dependencias
-
-```bash
-git clone https://github.com/rmbgeuskadi/JSBench.git
-cd JSBench
-npm install
-```
-
-`npm install` activa los hooks de Git (script `prepare`). Compruébalo con `git config core.hooksPath`, que debe mostrar `.githooks`. Si no muestra nada, ejecuta `npm run prepare`.
-
-### 3. Abre el proyecto en VS Code
-
-VS Code te sugerirá instalar las extensiones recomendadas (EditorConfig,
-Prettier, GitHub Pull Requests y REST Client). **Instálalas.** Prettier permite
-formatear el código al guardar y REST Client permite probar la API desde el
-editor.
 
 ## Arquitectura
 
@@ -64,189 +128,6 @@ La aplicación sigue el flujo `ruta → controlador → servicio → algoritmo`.
 servidor. Los controladores traducen HTTP, el servicio valida y mide la
 ejecución, y los algoritmos se mantienen independientes de la API.
 
-## Ejecución en local
-
-Instala las dependencias y arranca el servicio:
-
-```bash
-npm install
-npm start
-```
-
-Por defecto escucha en `http://localhost:3000`; se puede cambiar con la variable
-de entorno `PORT`. Para desarrollo con reinicio automático:
-
-```bash
-npm run dev
-```
-
-Endpoints disponibles:
-
-| Método | Endpoint             | Descripción                                    |
-| ------ | -------------------- | ---------------------------------------------- |
-| `GET`  | `/health`            | Estado del servicio                            |
-| `GET`  | `/api/v1/algorithms` | Algoritmos implementados                       |
-| `POST` | `/api/v1/benchmark`  | Ejecuta cinco mediciones y devuelve la mediana |
-
-Ejemplo:
-
-```bash
-curl -X POST http://localhost:3000/api/v1/benchmark \
-  -H "Content-Type: application/json" \
-  -d '{"algorithm":"mergesort","size":10000}'
-```
-
-El tamaño debe ser un entero entre 1 y 1 000 000. Cada medición genera un
-array aleatorio nuevo de enteros de 32 bits y cronometra la generación y la
-ordenación. Este protocolo inicial replica el del microservicio Java y debe
-confirmarse con los demás equipos antes de considerarse definitivo.
-
-### Probar desde VS Code
-
-Con el servidor iniciado mediante `npm start`, abre [`api.http`](api.http) y
-pulsa **Send Request** encima de una petición. La extensión REST Client muestra
-la respuesta en una pestaña de VS Code; no hace falta instalar ninguna
-dependencia npm adicional.
-
-## Tests
-
-```bash
-npm test
-```
-
-## Docker
-
-La imagen se construye a partir del `Dockerfile` de la raíz (Node 24, solo dependencias de producción, usuario sin privilegios y healthcheck sobre `/health`).
-
-## CI/CD
-
-Utilizamos **GitHub Actions** para automatizar la integración continua (CI) y la publicación de imágenes Docker (CD).
-
-Los workflows se encuentran en `.github/workflows/`:
-
-- `ci.yml`: integración continua. En cada push a `main` y en cada Pull Request ejecuta:
-  - `lint`: comprueba el formato con Prettier.
-  - `test`: ejecuta los tests.
-  - `build`: comprueba que la aplicación carga con las dependencias de producción.
-  - `docker`: construye la imagen y comprueba que arranca y responde en `/health`.
-- `release.yml`: construcción y publicación de la imagen Docker en
-  GitHub Container Registry (GHCR).
-
-### Publicación de imágenes Docker
-
-El workflow `release.yml` se ejecuta automáticamente cuando:
-
-- Se incorporan cambios a la rama `main`.
-- Se publica una etiqueta de versión con el formato `vX.Y.Z`.
-
-La imagen Docker se construye a partir del `Dockerfile` de la raíz y se publica en `ghcr.io/rmbgeuskadi/jsbench`.
-
-Se generan automáticamente las siguientes etiquetas:
-
-| Etiqueta       | Descripción                                   |
-| -------------- | --------------------------------------------- |
-| `latest`       | Última imagen publicada desde `main`          |
-| `sha-<commit>` | Identificador del commit asociado a la imagen |
-| `X.Y.Z`        | Versión completa                              |
-| `X.Y`          | Versión mayor y menor                         |
-| `X`            | Versión mayor                                 |
-
-### Publicar una nueva versión
-
-Para publicar una versión siguiendo el versionado semántico:
-
-```bash
-git switch main
-git pull
-git tag -a v1.0.0 -m "Descripción de la versión"
-git push origin v1.0.0
-```
-
-GitHub Actions construirá y publicará automáticamente la imagen con las etiquetas correspondientes.
-
-### Ejecutar una imagen publicada
-
-```bash
-docker pull ghcr.io/rmbgeuskadi/jsbench:latest
-docker run --rm --name jsbench -p 3000:3000 ghcr.io/rmbgeuskadi/jsbench:latest
-```
-
-De esta forma, no es necesario construir la imagen Docker localmente.
-
-## API y desarrollo local
-
-La aplicación sigue el flujo `ruta → controlador → servicio → algoritmo`.
-`src/app.js` configura Express, rutas y errores; `src/server.js` inicia el
-servidor. Los controladores traducen HTTP, el servicio valida y mide la
-ejecución, y los algoritmos se mantienen independientes de la API.
-
-### Construir la imagen
-
-```bash
-docker build -t jsbench:0.1 .
-```
-
-### Ejecutar el contenedor
-
-```bash
-docker run --rm --name jsbench -p 3000:3000 jsbench:0.1
-```
-
-La API queda disponible en `http://localhost:3000`. El puerto se puede cambiar con la variable `PORT`.
-
-`docker ps` debe mostrar el contenedor como `(healthy)`.
-
-### Comprobar que funciona
-
-```bash
-curl http://localhost:3000/health
-# {"status":"UP"}
-
-curl -X POST http://localhost:3000/api/v1/benchmark \
-  -H "Content-Type: application/json" \
-  -d '{"algorithm":"mergesort","size":10000}'
-```
-
-Para detener el contenedor: `docker stop jsbench`.
-
-## Formato del código
-
-Usamos **Prettier**. Hay dos niveles de protección:
-
-1. **Al guardar** en VS Code (`formatOnSave`).
-2. **Al hacer commit**: el hook `.githooks/pre-commit` formatea los archivos que van en el commit.
-
-Comandos manuales:
-
-```bash
-npm run format        # formatea todo el proyecto
-npm run format:check  # solo comprueba; es lo que verifica el CI
-```
-
-## Contribuir
-
-¿Quieres colaborar? Consulta la [guía de contribución](CONTRIBUTING.md): configuración del entorno, flujo de trabajo, convenciones y revisión de PRs.
-
-### Convención de commits
-
-Usamos [Conventional Commits](https://www.conventionalcommits.org/es/): `tipo(ámbito): descripción`
-
-| Tipo       | Uso                                         |
-| ---------- | ------------------------------------------- |
-| `feat`     | Funcionalidad nueva                         |
-| `fix`      | Corrección de un error                      |
-| `test`     | Tests                                       |
-| `docs`     | Documentación                               |
-| `refactor` | Reestructuración sin cambiar comportamiento |
-| `chore`    | Mantenimiento, configuración, dependencias  |
-| `ci`       | Pipelines                                   |
-
-### Uso de IA
-
-Está permitido utilizar herramientas de IA como apoyo al desarrollo, pero todo contenido generado debe ser **revisado**, **comprendido** y **validado por una persona**.
-
-Los cambios realizados con ayuda de IA deben documentarse según las normas de trabajo acordadas por el equipo. Los commits deben ser realizados siempre por una persona.
-
 ## Estructura
 
 ```text
@@ -254,7 +135,8 @@ JSBench/
 ├── .github/
 │   ├── ISSUE_TEMPLATE/   # plantillas de issues (bug, enhancement)
 │   ├── workflows/        # pipelines de GitHub Actions
-│   │   └── ci.yml
+│   │   ├── ci.yml        # integración continua
+│   │   └── release.yml   # publicación de la imagen en GHCR
 │   ├── CODEOWNERS
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── .githooks/            # hooks de Git versionados
@@ -263,11 +145,11 @@ JSBench/
 │   ├── settings.json
 │   └── extensions.json
 ├── src/
-│   ├── algorithms/
-│   ├── controllers/
-│   ├── errors/
-│   ├── routes/
-│   ├── services/
+│   ├── algorithms/       # implementaciones de los algoritmos
+│   ├── controllers/      # traducción entre HTTP y el servicio
+│   ├── errors/           # errores de la API
+│   ├── routes/           # definición de los endpoints
+│   ├── services/         # validación y medición
 │   ├── app.js
 │   └── server.js
 ├── test/
@@ -287,3 +169,115 @@ JSBench/
 ├── package-lock.json
 └── README.md
 ```
+
+## Ejecución en local
+
+Instala las dependencias y arranca el servicio:
+
+```bash
+npm install
+npm start
+```
+
+Por defecto escucha en `http://localhost:3000`; se puede cambiar con la variable
+de entorno `PORT`. Para desarrollo con reinicio automático:
+
+```bash
+npm run dev
+```
+
+Ejemplo:
+
+```bash
+curl -X POST http://localhost:3000/api/v1/benchmark \
+  -H "Content-Type: application/json" \
+  -d '{"algorithm":"mergesort","size":10000}'
+```
+
+### Probar desde VS Code
+
+Con el servidor iniciado, abre [`api.http`](api.http) y pulsa **Send Request**
+encima de una petición. La extensión REST Client muestra la respuesta en una
+pestaña de VS Code; no hace falta instalar ninguna dependencia npm adicional.
+
+## Tests
+
+```bash
+npm test
+```
+
+## Docker
+
+La imagen se construye a partir del `Dockerfile` de la raíz (Node 24, solo dependencias de producción, usuario sin privilegios y healthcheck sobre `/health`).
+
+### Construir y ejecutar en local
+
+```bash
+docker build -t jsbench:0.1 .
+docker run --rm --name jsbench -p 3000:3000 jsbench:0.1
+```
+
+La API queda disponible en `http://localhost:3000`. `docker ps` debe mostrar el contenedor como `(healthy)`.
+
+```bash
+curl http://localhost:3000/health
+# {"status":"UP"}
+```
+
+Para detener el contenedor: `docker stop jsbench`.
+
+### Ejecutar la imagen publicada
+
+```bash
+docker pull ghcr.io/rmbgeuskadi/jsbench:latest
+docker run --rm --name jsbench -p 3000:3000 ghcr.io/rmbgeuskadi/jsbench:latest
+```
+
+De esta forma no es necesario construir la imagen localmente.
+
+## CI/CD
+
+Usamos **GitHub Actions**. Los workflows están en `.github/workflows/`.
+
+### Integración continua: `ci.yml`
+
+Se ejecuta en cada push a `main` y en cada Pull Request:
+
+- `lint`: comprueba el formato con Prettier.
+- `test`: ejecuta los tests.
+- `build`: comprueba que la aplicación carga con las dependencias de producción.
+- `docker`: construye la imagen y comprueba que arranca y responde en `/health`.
+
+### Publicación de la imagen: `release.yml`
+
+Construye la imagen y la publica en `ghcr.io/rmbgeuskadi/jsbench` cuando:
+
+- se incorporan cambios a `main`,
+- se publica una etiqueta de versión con el formato `vX.Y.Z`.
+
+Etiquetas generadas:
+
+| Etiqueta       | Descripción                                   |
+| -------------- | --------------------------------------------- |
+| `latest`       | Última imagen publicada desde `main`          |
+| `sha-<commit>` | Identificador del commit asociado a la imagen |
+| `X.Y.Z`        | Versión completa                              |
+| `X.Y`          | Versión mayor y menor                         |
+| `X`            | Versión mayor                                 |
+
+### Publicar una nueva versión
+
+Siguiendo el versionado semántico:
+
+```bash
+git switch main
+git pull
+git tag -a v1.0.0 -m "Descripción de la versión"
+git push origin v1.0.0
+```
+
+GitHub Actions construirá y publicará la imagen con las etiquetas correspondientes.
+
+## Contribuir
+
+¿Quieres colaborar? Consulta la [guía de contribución](CONTRIBUTING.md): configuración del entorno, flujo de trabajo, convenciones y revisión de PRs.
