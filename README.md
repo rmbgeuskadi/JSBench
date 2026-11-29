@@ -124,7 +124,11 @@ Utilizamos **GitHub Actions** para automatizar la integración continua (CI) y l
 
 Los workflows se encuentran en `.github/workflows/`:
 
-- `ci.yml`: integración continua del proyecto.
+- `ci.yml`: integración continua. En cada push a `main` y en cada Pull Request ejecuta:
+  - `lint`: comprueba el formato con Prettier.
+  - `test`: ejecuta los tests.
+  - `build`: comprueba que la aplicación carga con las dependencias de producción.
+  - `docker`: construye la imagen y comprueba que arranca y responde en `/health`.
 - `release.yml`: construcción y publicación de la imagen Docker en
   GitHub Container Registry (GHCR).
 
@@ -154,8 +158,8 @@ Para publicar una versión siguiendo el versionado semántico:
 ```bash
 git switch main
 git pull
-git tag v0.1.0
-git push origin v0.1.0
+git tag -a v1.0.0 -m "Descripción de la versión"
+git push origin v1.0.0
 ```
 
 GitHub Actions construirá y publicará automáticamente la imagen con las etiquetas correspondientes.
@@ -202,8 +206,6 @@ curl -X POST http://localhost:3000/api/v1/benchmark \
   -H "Content-Type: application/json" \
   -d '{"algorithm":"mergesort","size":10000}'
 ```
-
-> En PowerShell usa `curl.exe` o `Invoke-RestMethod` en lugar de `curl`, y escapa las comillas del JSON.
 
 Para detener el contenedor: `docker stop jsbench`.
 
