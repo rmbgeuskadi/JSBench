@@ -1,0 +1,49 @@
+import { mergeSort } from './merge-sort.js';
+
+/**
+ * Algoritmos definidos en el contrato común de la API.
+ *
+ * Un nombre de esta lista que todavía no esté registrado produce un 501;
+ * cualquier otro nombre produce un 400.
+ */
+export const CONTRACT_ALGORITHMS = [
+  'mergesort',
+  'quicksort',
+  'insertionsort',
+  'selectionsort',
+  'fibonacci',
+  'matmul',
+];
+
+/**
+ * Genera enteros aleatorios con signo de 32 bits.
+ *
+ * @param {number} size Cantidad de valores que se generarán.
+ * @returns {number[]} Array de entrada para el algoritmo.
+ */
+export function generateRandomIntegers(size) {
+  const values = new Array(size);
+  for (let index = 0; index < size; index += 1) {
+    values[index] = Math.floor(Math.random() * 2 ** 32) - 2 ** 31;
+  }
+  return values;
+}
+
+/**
+ * Algoritmos implementados en este microservicio.
+ *
+ * Cada entrada define:
+ * - `run`: función que ejecuta el algoritmo sobre la entrada.
+ * - `generateInput`: función que crea la entrada a partir de `size`.
+ * - `maxSize`: valor máximo admitido para `size`.
+ */
+export const ALGORITHMS = new Map([
+  [
+    'mergesort',
+    {
+      run: mergeSort,
+      generateInput: generateRandomIntegers,
+      maxSize: 1_000_000,
+    },
+  ],
+]);

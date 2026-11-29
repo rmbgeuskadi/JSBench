@@ -27,3 +27,37 @@ test('runBenchmark realiza cinco mediciones y devuelve su mediana', () => {
   assert.equal(result.runs, 5);
   assert.equal(result.timeMs, 5 / 1_000_000);
 });
+
+test('runBenchmark usa el generador y el tamaño máximo propios del algoritmo', () => {
+  const receivedSizes = [];
+  const algorithms = new Map([
+    [
+      'prueba',
+      {
+        run: () => {},
+        generateInput: (size) => {
+          receivedSizes.push(size);
+          return size;
+        },
+        maxSize: 10,
+      },
+    ],
+  ]);
+
+  const result = runBenchmark(
+    { algorithm: 'prueba', size: 10 },
+    { algorithms },
+  );
+
+  assert.equal(result.algorithm, 'prueba');
+  assert.deepEqual(receivedSizes, [10, 10, 10, 10, 10]);
+
+  assert.throws(
+    () => runBenchmark({ algorithm: 'prueba', size: 11 }, { algorithms }),
+    {
+      statusCode: 400,
+      code: 'INVALID_SIZE',
+      message: 'size must be an integer between 1 and 10',
+    },
+  );
+});
