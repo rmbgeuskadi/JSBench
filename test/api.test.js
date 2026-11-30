@@ -108,14 +108,27 @@ test('POST /api/v1/benchmark rechaza tamaños que no son enteros dentro del lím
   }
 });
 
-test('POST /api/v1/benchmark devuelve 404 si el algoritmo no está implementado', async () => {
+test('POST /api/v1/benchmark devuelve 501 si el algoritmo del contrato no está implementado', async () => {
   const response = await postBenchmark({ algorithm: 'quicksort', size: 20 });
 
-  assert.equal(response.status, 404);
+  assert.equal(response.status, 501);
   assert.deepEqual(await response.json(), {
     error: {
-      code: 'ALGORITHM_NOT_FOUND',
-      message: 'Algorithm not found',
+      code: 'ALGORITHM_NOT_IMPLEMENTED',
+      message: 'Algorithm not implemented yet',
+    },
+  });
+});
+
+test('POST /api/v1/benchmark devuelve 400 si el algoritmo no existe en el contrato', async () => {
+  const response = await postBenchmark({ algorithm: 'burbuja', size: 20 });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: {
+      code: 'INVALID_ALGORITHM',
+      message:
+        'algorithm must be one of: mergesort, quicksort, insertionsort, selectionsort, fibonacci, matmul',
     },
   });
 });

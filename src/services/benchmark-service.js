@@ -1,10 +1,8 @@
-import { mergeSort } from '../algorithms/merge-sort.js';
 import { ApiError } from '../errors/api-error.js';
+import { ALGORITHMS, CONTRACT_ALGORITHMS } from '../algorithms/registry.js';
 
 const RUNS = 5;
-const MAX_SIZE = 1_000_000;
 const LANGUAGE = 'javascript';
-const ALGORITHMS = new Map([['mergesort', mergeSort]]);
 
 /**
  * Devuelve los nombres canónicos de los algoritmos registrados.
@@ -19,23 +17,26 @@ export function listAlgorithms() {
  * Valida y ejecuta un algoritmo cinco veces, devolviendo la mediana.
  *
  * Para cada ejecución, el cronómetro incluye tanto la generación de la entrada
- * aleatoria como la ordenación. `clock` y `generateInput` permiten probar el
- * protocolo de forma determinista; en producción se usan sus valores por
- * defecto.
+ * como la ejecución del algoritmo. La entrada y el tamaño máximo los define
+ * cada algoritmo en el registro. `clock`, `generateInput` y `algorithms`
+ * permiten probar el protocolo de forma determinista; en producción se usan
+ * sus valores por defecto.
  *
  * @param {{algorithm?: unknown, size?: unknown}|null|undefined} request Datos solicitados.
  * @param {object} [options] Dependencias opcionales para pruebas.
  * @param {() => bigint} [options.clock] Reloj monotónico en nanosegundos.
- * @param {(size: number) => number[]} [options.generateInput] Generador de entradas.
+ * @param {(size: number) => unknown} [options.generateInput] Sustituye al generador del algoritmo.
+ * @param {Map<string, {run: Function, generateInput: Function, maxSize: number}>} [options.algorithms] Registro de algoritmos.
  * @returns {{language: string, algorithm: string, size: number, timeMs: number, runs: number}}
  * Resultado compatible con el contrato REST.
- * @throws {ApiError} Si la petición no es válida o el algoritmo no existe.
+ * @throws {ApiError} Si la petición no es válida o el algoritmo no está disponible.
  */
 export function runBenchmark(
   request,
   {
     clock = () => process.hrtime.bigint(),
-    generateInput = generateRandomIntegers,
+    generateInput,
+    algorithms = ALGORITHMS,
   } = {},
 ) {
   const algorithmName = request?.algorithm;
@@ -45,24 +46,37 @@ export function runBenchmark(
     throw new ApiError(400, 'INVALID_ALGORITHM', 'algorithm is required');
   }
 
-  const algorithm = ALGORITHMS.get(algorithmName);
+  const algorithm = algorithms.get(algorithmName);
   if (!algorithm) {
-    throw new ApiError(404, 'ALGORITHM_NOT_FOUND', 'Algorithm not found');
-  }
-
-  if (!Number.isSafeInteger(size) || size < 1 || size > MAX_SIZE) {
+    if (CONTRACT_ALGORITHMS.includes(algorithmName)) {
+      throw new ApiError(
+        501,
+        'ALGORITHM_NOT_IMPLEMENTED',
+        'Algorithm not implemented yet',
+      );
+    }
     throw new ApiError(
       400,
-      'INVALID_SIZE',
-      `size must be an integer between 1 and ${MAX_SIZE}`,
+      'INVALID_ALGORITHM',
+      `algorithm must be one of: ${CONTRACT_ALGORITHMS.join(', ')}`,
     );
   }
 
+  const { maxSize } = algorithm;
+  if (!Number.isSafeInteger(size) || size < 1 || size > maxSize) {
+    throw new ApiError(
+      400,
+      'INVALID_SIZE',
+      `size must be an integer between 1 and ${maxSize}`,
+    );
+  }
+
+  const createInput = generateInput ?? algorithm.generateInput;
   const durations = [];
   for (let run = 0; run < RUNS; run += 1) {
     const start = clock();
-    const input = generateInput(size);
-    algorithm(input);
+    const input = createInput(size);
+    algorithm.run(input);
     const elapsedNanoseconds = clock() - start;
     durations.push(Number(elapsedNanoseconds) / 1_000_000);
   }
@@ -76,18 +90,4 @@ export function runBenchmark(
     timeMs: durations[Math.floor(durations.length / 2)],
     runs: RUNS,
   };
-}
-
-/**
- * Genera enteros aleatorios con signo de 32 bits.
- *
- * @param {number} size Cantidad de valores que se generarán.
- * @returns {number[]} Array de entrada para el algoritmo.
- */
-function generateRandomIntegers(size) {
-  const values = new Array(size);
-  for (let index = 0; index < size; index += 1) {
-    values[index] = Math.floor(Math.random() * 2 ** 32) - 2 ** 31;
-  }
-  return values;
 }

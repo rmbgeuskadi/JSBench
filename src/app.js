@@ -36,7 +36,7 @@ app.use((error, request, response, next) => {
         ? 413
         : 500;
 
-  if (statusCode >= 500) {
+  if (!isApiError && statusCode >= 500) {
     console.error(error);
   }
 
