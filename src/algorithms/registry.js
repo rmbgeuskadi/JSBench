@@ -1,4 +1,5 @@
 import { mergeSort } from './merge-sort.js';
+import { fibonacci } from './fibonacci.js';
 
 /**
  * Algoritmos definidos en el contrato común de la API.
@@ -30,6 +31,16 @@ export function generateRandomIntegers(size) {
 }
 
 /**
+ * Devuelve el tamaño como entrada para el cálculo de Fibonacci.
+ *
+ * @param {number} size Índice del número de Fibonacci que se calculará.
+ * @returns {number} El índice sin modificar.
+ */
+export function generateFibonacciInput(size) {
+  return size;
+}
+
+/**
  * Algoritmos implementados en este microservicio.
  *
  * Cada entrada define:
@@ -43,6 +54,14 @@ export const ALGORITHMS = new Map([
     {
       run: mergeSort,
       generateInput: generateRandomIntegers,
+      maxSize: 1_000_000,
+    },
+  ],
+  [
+    'fibonacci',
+    {
+      run: fibonacci,
+      generateInput: generateFibonacciInput,
       maxSize: 1_000_000,
     },
   ],

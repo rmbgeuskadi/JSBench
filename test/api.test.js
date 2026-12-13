@@ -36,7 +36,9 @@ test('GET /api/v1/algorithms lista los algoritmos implementados', async () => {
   const response = await fetch(`${baseUrl}/api/v1/algorithms`);
 
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { algorithms: ['mergesort'] });
+  assert.deepEqual(await response.json(), {
+    algorithms: ['mergesort', 'fibonacci'],
+  });
 });
 
 test('POST /api/v1/benchmark devuelve la respuesta conforme al contrato', async () => {
@@ -58,6 +60,15 @@ test('POST /api/v1/benchmark acepta el tamaño mínimo', async () => {
 
   assert.equal(response.status, 200);
   assert.equal(result.size, 1);
+});
+
+test('POST /api/v1/benchmark ejecuta Fibonacci', async () => {
+  const response = await postBenchmark({ algorithm: 'fibonacci', size: 10 });
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.algorithm, 'fibonacci');
+  assert.equal(result.size, 10);
 });
 
 test('POST /api/v1/benchmark rechaza algoritmos ausentes o no válidos', async (t) => {
