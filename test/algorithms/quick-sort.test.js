@@ -7,7 +7,7 @@ test('quickSort gestiona arrays vacíos y de un solo elemento', () => {
   assert.deepEqual(quickSort([42]), [42]);
 });
 
-test('quickSort ordnea los valores ascendentes', () => {
+test('quickSort ordena los valores ascendentes', () => {
   const values = [8, -3, 5, 5, 0, -10, 2];
   const result = quickSort(values);
   assert.strictEqual(result, values);
