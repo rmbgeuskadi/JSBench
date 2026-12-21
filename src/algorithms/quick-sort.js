@@ -1,5 +1,5 @@
 /**
- * Ordena un array de números de mayor a menor mediante QuickSort.
+ * Ordena un array de números de menor a mayor mediante QuickSort.
  *
  * Modifica el array recibido y devuelve la misma referencia.
  * Su complejidad espacial es de O(logn) en el mejor caso, y O(n) en el peor.
