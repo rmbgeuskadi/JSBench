@@ -37,7 +37,7 @@ test('GET /api/v1/algorithms lista los algoritmos implementados', async () => {
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    algorithms: ['mergesort', 'fibonacci'],
+    algorithms: ['mergesort', 'fibonacci', 'quicksort'],
   });
 });
 
@@ -60,6 +60,15 @@ test('POST /api/v1/benchmark acepta el tamaño mínimo', async () => {
 
   assert.equal(response.status, 200);
   assert.equal(result.size, 1);
+});
+
+test('POST /api/v1/benchmark ejecuta QuickSort', async () => {
+  const response = await postBenchmark({ algorithm: 'quicksort', size: 20 });
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.algorithm, 'quicksort');
+  assert.equal(result.size, 20);
 });
 
 test('POST /api/v1/benchmark ejecuta Fibonacci', async () => {
@@ -120,7 +129,7 @@ test('POST /api/v1/benchmark rechaza tamaños que no son enteros dentro del lím
 });
 
 test('POST /api/v1/benchmark devuelve 501 si el algoritmo del contrato no está implementado', async () => {
-  const response = await postBenchmark({ algorithm: 'quicksort', size: 20 });
+  const response = await postBenchmark({ algorithm: 'matmul', size: 20 });
 
   assert.equal(response.status, 501);
   assert.deepEqual(await response.json(), {

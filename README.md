@@ -14,6 +14,7 @@ Forma parte de la aplicación común: un frontend que compara el rendimiento de 
 - [x] API REST inicial con MergeSort
 - [x] Fibonacci con programación dinámica
 - [x] Tests unitarios e integración iniciales
+- [x] Algoritmo QuickSort
 - [x] Docker
 - [x] Pipeline de CI
 - [x] Pipeline de CD (publicación en GHCR)
@@ -31,7 +32,7 @@ Basado en el ejemplo de la guía del proyecto (apartado 3.4). Se ajustará si lo
 | `algorithm` | string  | `mergesort` \| `quicksort` \| `insertionsort` \| `selectionsort` \| `fibonacci` \| `matmul` |
 | `size`      | integer | Tamaño de la entrada                                                                        |
 
-Actualmente están implementados `mergesort` y `fibonacci`. Consulta `GET /api/v1/algorithms` para ver los disponibles.
+Actualmente están implementados `mergesort`, `fibonacci` y `quicksort`. Consulta `GET /api/v1/algorithms` para ver los disponibles.
 
 ```json
 { "algorithm": "mergesort", "size": 10000 }
@@ -90,7 +91,7 @@ Todas las respuestas de error tienen el mismo formato:
 Devuelve los algoritmos implementados en este microservicio.
 
 ```json
-{ "algorithms": ["mergesort", "fibonacci"] }
+{ "algorithms": ["mergesort", "fibonacci", "quicksort"] }
 ```
 
 ### `GET /health`
@@ -104,7 +105,7 @@ Indica si el servicio está operativo.
 ### Protocolo de medición
 
 - Se realizan **5 mediciones** y se devuelve la **mediana**.
-- En cada medición se genera una entrada nueva de acuerdo con el algoritmo: MergeSort recibe un array de enteros aleatorios con signo de 32 bits y Fibonacci recibe directamente `size`.
+- En cada medición se genera una entrada nueva de acuerdo con el algoritmo: MergeSort y QuickSort reciben un array de enteros aleatorios con signo de 32 bits, mientras que Fibonacci recibe directamente `size`.
 - El cronómetro incluye **la generación de la entrada y la ejecución** del algoritmo.
 - Reloj de alta resolución: `process.hrtime.bigint()`.
 - Sin ejecución de calentamiento.
