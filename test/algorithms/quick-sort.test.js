@@ -45,6 +45,11 @@ test('quickSort ordena arrays deterministas de distintos tamaños', () => {
   }
 });
 
+test('quickSort ordena arrays grandes ya ordenados sin desbordar la pila', () => {
+  const values = Array.from({ length: 100_000 }, (_, index) => index);
+  assert.deepEqual(quickSort([...values]), values);
+});
+
 test('quickSort gestiona arrays con todos los elementos iguales', () => {
   const values = [1, 1, 1, 1];
   const result = quickSort(values);

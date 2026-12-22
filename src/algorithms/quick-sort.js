@@ -20,10 +20,8 @@ export function quickSort(values) {
 /**
  * Ordena recursivamente el rango cerrado [start, end].
  *
- * Para ello, sigue
- * Selecciona un elemento como pivote con @function partition y divide
- * el segmento a partir de este pivote, reorganizándolo a partir de
- * este valor.
+ * Para ello, reorganiza el segmento con @function partition en torno a un
+ * pivote y ordena por separado las dos partes resultantes.
  *
  * @param {number[]} values Array que se está ordenando.
  * @param {number} start Índice inicial incluido.
@@ -40,7 +38,7 @@ function recursiveQuickSort(values, start, end) {
 /**
  * Algoritmo de partición. Se sigue la lógica de Hoare.
  *
- * Asume como pivote el primer elemento del segmento. Define
+ * Asume como pivote el elemento central del segmento. Define
  * dos índices al inicio y final del segmento:
  *
  * - Mueve i a la derecha hasta encontrar un elemento mayor o
@@ -52,13 +50,13 @@ function recursiveQuickSort(values, start, end) {
  * a un elemento menor o igual al pivote, los intercambia. Repite
  * este proceso hasta que ambos índices se encuentren o se crucen.
  *
- * @param {*} values Array que se está ordenando.
+ * @param {number[]} values Array que se está ordenando.
  * @param {number} start Índice inicial incluido.
  * @param {number} end Índice final incluido.
- * @returns Índice del elemento pivote.
+ * @returns {number} Índice que separa las dos particiones.
  */
 function partition(values, start, end) {
-  let pivot = values[start];
+  const pivot = values[Math.floor((start + end) / 2)];
   let i = start - 1;
   let j = end + 1;
 
