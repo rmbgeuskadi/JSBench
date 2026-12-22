@@ -37,7 +37,7 @@ test('GET /api/v1/algorithms lista los algoritmos implementados', async () => {
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    algorithms: ['mergesort', 'fibonacci'],
+    algorithms: ['mergesort', 'fibonacci', 'matmul'],
   });
 });
 
@@ -69,6 +69,31 @@ test('POST /api/v1/benchmark ejecuta Fibonacci', async () => {
   assert.equal(response.status, 200);
   assert.equal(result.algorithm, 'fibonacci');
   assert.equal(result.size, 10);
+});
+
+test('POST /api/v1/benchmark ejecuta la multiplicación de matrices', async () => {
+  const response = await postBenchmark({ algorithm: 'matmul', size: 5 });
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.language, 'javascript');
+  assert.equal(result.algorithm, 'matmul');
+  assert.equal(result.size, 5);
+  assert.equal(result.runs, 5);
+  assert.equal(Number.isFinite(result.timeMs), true);
+  assert.equal(result.timeMs >= 0, true);
+});
+
+test('POST /api/v1/benchmark rechaza tamaños superiores al máximo de matmul', async () => {
+  const response = await postBenchmark({ algorithm: 'matmul', size: 201 });
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: {
+      code: 'INVALID_SIZE',
+      message: 'size must be an integer between 1 and 200',
+    },
+  });
 });
 
 test('POST /api/v1/benchmark rechaza algoritmos ausentes o no válidos', async (t) => {
