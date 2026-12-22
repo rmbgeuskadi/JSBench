@@ -13,6 +13,7 @@ Forma parte de la aplicación común: un frontend que compara el rendimiento de 
 - [x] Repositorio y configuración base
 - [x] API REST inicial con MergeSort
 - [x] Fibonacci con programación dinámica
+- [x] Multiplicación de matrices
 - [x] Tests unitarios e integración iniciales
 - [x] Algoritmo QuickSort
 - [x] Docker
@@ -32,7 +33,7 @@ Basado en el ejemplo de la guía del proyecto (apartado 3.4). Se ajustará si lo
 | `algorithm` | string  | `mergesort` \| `quicksort` \| `insertionsort` \| `selectionsort` \| `fibonacci` \| `matmul` |
 | `size`      | integer | Tamaño de la entrada                                                                        |
 
-Actualmente están implementados `mergesort`, `fibonacci` y `quicksort`. Consulta `GET /api/v1/algorithms` para ver los disponibles.
+Actualmente están implementados `mergesort`, `fibonacci`, `quicksort` y `matmul`. Consulta `GET /api/v1/algorithms` para ver los disponibles.
 
 ```json
 { "algorithm": "mergesort", "size": 10000 }
@@ -91,7 +92,7 @@ Todas las respuestas de error tienen el mismo formato:
 Devuelve los algoritmos implementados en este microservicio.
 
 ```json
-{ "algorithms": ["mergesort", "fibonacci", "quicksort"] }
+{ "algorithms": ["mergesort", "fibonacci", "quicksort", "matmul"] }
 ```
 
 ### `GET /health`
@@ -105,13 +106,13 @@ Indica si el servicio está operativo.
 ### Protocolo de medición
 
 - Se realizan **5 mediciones** y se devuelve la **mediana**.
-- En cada medición se genera una entrada nueva de acuerdo con el algoritmo: MergeSort y QuickSort reciben un array de enteros aleatorios con signo de 32 bits, mientras que Fibonacci recibe directamente `size`.
+- En cada medición se genera una entrada nueva de acuerdo con el algoritmo: MergeSort y QuickSort reciben un array de enteros aleatorios con signo de 32 bits, Fibonacci recibe directamente `size` y la multiplicación de matrices recibe dos matrices n×n de decimales aleatorios en [0, 1), con n = `size`.
 - El cronómetro incluye **la generación de la entrada y la ejecución** del algoritmo.
 - Reloj de alta resolución: `process.hrtime.bigint()`.
 - Sin ejecución de calentamiento.
-- `size` admitido para MergeSort: de 1 a 1 000 000.
+- `size` admitido para MergeSort, QuickSort y Fibonacci: de 1 a 1 000 000. Para la multiplicación de matrices: de 1 a 200.
 
-- Cada algoritmo define su propia entrada y su `size` máximo. MergeSort admite de 1 a 1 000 000.
+- Cada algoritmo define su propia entrada y su `size` máximo (MergeSort, QuickSort y Fibonacci hasta 1 000 000; multiplicación de matrices hasta 200).
 
 ## Requisitos
 

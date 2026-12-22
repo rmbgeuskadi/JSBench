@@ -1,6 +1,7 @@
 import { mergeSort } from './merge-sort.js';
 import { fibonacci } from './fibonacci.js';
 import { quickSort } from './quick-sort.js';
+import { matrixMultiplication } from './matrix-multiplication.js';
 
 /**
  * Algoritmos definidos en el contrato común de la API.
@@ -42,6 +43,22 @@ export function generateFibonacciInput(size) {
 }
 
 /**
+ * Genera dos matrices cuadradas de decimales aleatorios en [0, 1) para la
+ * multiplicación de matrices.
+ *
+ * @param {number} size Dimensión n de cada matriz.
+ * @returns {{a: number[][], b: number[][]}} Las dos matrices de entrada.
+ */
+export function generateMatmulInput(size) {
+  const createMatrix = () =>
+    Array.from({ length: size }, () =>
+      Array.from({ length: size }, () => Math.random()),
+    );
+
+  return { a: createMatrix(), b: createMatrix() };
+}
+
+/**
  * Algoritmos implementados en este microservicio.
  *
  * Cada entrada define:
@@ -72,6 +89,14 @@ export const ALGORITHMS = new Map([
       run: quickSort,
       generateInput: generateRandomIntegers,
       maxSize: 1_000_000,
+    },
+  ],
+  [
+    'matmul',
+    {
+      run: matrixMultiplication,
+      generateInput: generateMatmulInput,
+      maxSize: 200,
     },
   ],
 ]);
