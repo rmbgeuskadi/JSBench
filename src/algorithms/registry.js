@@ -1,5 +1,6 @@
 import { mergeSort } from './merge-sort.js';
 import { fibonacci } from './fibonacci.js';
+import { quickSort } from './quick-sort.js';
 import { matrixMultiplication } from './matrix-multiplication.js';
 
 /**
@@ -79,6 +80,14 @@ export const ALGORITHMS = new Map([
     {
       run: fibonacci,
       generateInput: generateFibonacciInput,
+      maxSize: 1_000_000,
+    },
+  ],
+  [
+    'quicksort',
+    {
+      run: quickSort,
+      generateInput: generateRandomIntegers,
       maxSize: 1_000_000,
     },
   ],
