@@ -84,6 +84,184 @@ test('matrixMultiplication coincide con la referencia para matrices determinista
   }
 });
 
+test('matrixMultiplication rechaza entradas que no son un objeto con matrices', () => {
+  for (const input of [null, undefined, 'matrices', 42, true]) {
+    assert.throws(() => matrixMultiplication(input), {
+      name: 'TypeError',
+      message: 'La entrada debe ser un objeto con las matrices "a" y "b"',
+    });
+  }
+});
+
+test('matrixMultiplication rechaza matrices ausentes o que no son arrays', () => {
+  for (const invalidMatrix of [undefined, null, {}, 'matriz', 42]) {
+    assert.throws(() => matrixMultiplication({ a: invalidMatrix, b: [[1]] }), {
+      name: 'TypeError',
+      message: 'La matriz "a" debe ser un array bidimensional',
+    });
+    assert.throws(() => matrixMultiplication({ a: [[1]], b: invalidMatrix }), {
+      name: 'TypeError',
+      message: 'La matriz "b" debe ser un array bidimensional',
+    });
+  }
+});
+
+test('matrixMultiplication rechaza filas que no son arrays', () => {
+  assert.throws(
+    () =>
+      matrixMultiplication({
+        a: [[1, 2], 3],
+        b: [
+          [1, 2],
+          [3, 4],
+        ],
+      }),
+    {
+      name: 'TypeError',
+      message: 'La fila 1 de la matriz "a" debe ser un array',
+    },
+  );
+  assert.throws(
+    () =>
+      matrixMultiplication({
+        a: [
+          [1, 2],
+          [3, 4],
+        ],
+        b: [[1, 2], null],
+      }),
+    {
+      name: 'TypeError',
+      message: 'La fila 1 de la matriz "b" debe ser un array',
+    },
+  );
+});
+
+test('matrixMultiplication rechaza matrices vacías', () => {
+  assert.throws(() => matrixMultiplication({ a: [], b: [] }), {
+    name: 'RangeError',
+    message: 'La matriz "a" no puede estar vacía',
+  });
+  assert.throws(() => matrixMultiplication({ a: [[1]], b: [] }), {
+    name: 'RangeError',
+    message: 'La matriz "b" no puede estar vacía',
+  });
+});
+
+test('matrixMultiplication rechaza matrices que no son cuadradas', () => {
+  const invalidSquareMatrices = [
+    {
+      matrix: [[1, 2]],
+      message:
+        'La matriz "a" debe ser cuadrada: la fila 0 tiene longitud 2 y se esperaba 1',
+    },
+    {
+      matrix: [[1], [2]],
+      message:
+        'La matriz "a" debe ser cuadrada: la fila 0 tiene longitud 1 y se esperaba 2',
+    },
+    {
+      matrix: [[1, 2], [3]],
+      message:
+        'La matriz "a" debe ser cuadrada: la fila 1 tiene longitud 1 y se esperaba 2',
+    },
+  ];
+
+  for (const { matrix, message } of invalidSquareMatrices) {
+    assert.throws(() => matrixMultiplication({ a: matrix, b: [[1]] }), {
+      name: 'RangeError',
+      message,
+    });
+  }
+
+  assert.throws(
+    () =>
+      matrixMultiplication({
+        a: [
+          [1, 2],
+          [3, 4],
+        ],
+        b: [[1, 2]],
+      }),
+    {
+      name: 'RangeError',
+      message:
+        'La matriz "b" debe ser cuadrada: la fila 0 tiene longitud 2 y se esperaba 1',
+    },
+  );
+});
+
+test('matrixMultiplication rechaza matrices de dimensiones distintas', () => {
+  const a = [
+    [1, 2],
+    [3, 4],
+  ];
+  const b = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9],
+  ];
+
+  assert.throws(() => matrixMultiplication({ a, b }), {
+    name: 'RangeError',
+    message:
+      'Las matrices "a" y "b" deben tener las mismas dimensiones: 2×2 y 3×3',
+  });
+});
+
+test('matrixMultiplication rechaza elementos que no son números finitos', () => {
+  const invalidValues = [
+    ['texto', '1'],
+    ['null', null],
+    ['undefined', undefined],
+    ['NaN', Number.NaN],
+    ['Infinity', Number.POSITIVE_INFINITY],
+    ['-Infinity', Number.NEGATIVE_INFINITY],
+  ];
+
+  for (const [description, value] of invalidValues) {
+    const invalidMatrix = [
+      [1, 2],
+      [3, value],
+    ];
+
+    assert.throws(
+      () => matrixMultiplication({ a: invalidMatrix, b: [[1]] }),
+      {
+        name: 'TypeError',
+        message:
+          'El elemento [1][1] de la matriz "a" debe ser un número finito',
+      },
+      description,
+    );
+    assert.throws(
+      () => matrixMultiplication({ a: [[1]], b: invalidMatrix }),
+      {
+        name: 'TypeError',
+        message:
+          'El elemento [1][1] de la matriz "b" debe ser un número finito',
+      },
+      description,
+    );
+  }
+});
+
+test('matrixMultiplication rechaza posiciones vacías de arrays dispersos', () => {
+  const a = [
+    [1, 2],
+    [3, ,],
+  ];
+  const b = [
+    [1, 2],
+    [3, 4],
+  ];
+
+  assert.throws(() => matrixMultiplication({ a, b }), {
+    name: 'TypeError',
+    message: 'El elemento [1][1] de la matriz "a" debe ser un número finito',
+  });
+});
+
 test('generateMatmulInput devuelve dos matrices n×n de decimales en [0, 1)', () => {
   const { a, b } = generateMatmulInput(4);
 
