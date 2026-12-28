@@ -37,7 +37,13 @@ test('GET /api/v1/algorithms lista los algoritmos implementados', async () => {
 
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    algorithms: ['mergesort', 'fibonacci', 'quicksort', 'matmul'],
+    algorithms: [
+      'mergesort',
+      'fibonacci',
+      'quicksort',
+      'matmul',
+      'selectionsort',
+    ],
   });
 });
 

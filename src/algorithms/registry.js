@@ -2,6 +2,7 @@ import { mergeSort } from './merge-sort.js';
 import { fibonacci } from './fibonacci.js';
 import { quickSort } from './quick-sort.js';
 import { matrixMultiplication } from './matrix-multiplication.js';
+import { selectionSort } from './selection-sort.js';
 
 /**
  * Algoritmos definidos en el contrato común de la API.
@@ -97,6 +98,14 @@ export const ALGORITHMS = new Map([
       run: matrixMultiplication,
       generateInput: generateMatmulInput,
       maxSize: 200,
+    },
+  ],
+  [
+    'selectionsort',
+    {
+      run: selectionSort,
+      generateInput: generateRandomIntegers,
+      maxSize: 10_000,
     },
   ],
 ]);
